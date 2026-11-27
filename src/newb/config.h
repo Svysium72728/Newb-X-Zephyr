@@ -169,9 +169,14 @@
 #define NL_CLOUD4_SPEED 0.4
 #define NL_CLOUD4_COVER 0.56
 #define NL_CLOUD4_OPACITY 0.97
-
+#define NL_CLOUD4_LAYER2              // put // in front to turn off the high layer
+#define NL_CLOUD4_LAYER2_HEIGHT 260.0 // higher = smaller, farther clouds
+#define NL_CLOUD4_LAYER2_THICKNESS 0.03
+#define NL_CLOUD4_LAYER2_STEPS 5
+#define NL_CLOUD4_LAYER2_SPEED 0.04
+#define NL_CLOUD4_LAYER2_OPACITY 0.6
 /* Aurora settings */
-#define NL_AURORA 1.2           // [toggle] 0.4 dim ~ 4.0 very bright
+//#define NL_AURORA 1.2           // [toggle] 0.4 dim ~ 4.0 very bright
 #define NL_AURORA_VELOCITY 0.03 // 0.0 static ~ 0.3 very fast
 #define NL_AURORA_SCALE 0.04    // 0.002 large ~ 0.4 tiny
 #define NL_AURORA_WIDTH 0.18    // 0.04 thin line ~ 0.4 thick lines
