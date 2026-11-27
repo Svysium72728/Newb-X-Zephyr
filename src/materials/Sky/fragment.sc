@@ -34,6 +34,16 @@ void main() {
       skyColor += NL_GALAXY_STARS*nlRenderGalaxy(viewDir, env.fogCol, env, v_underwaterRainTimeDay.z);
     #endif
 
+    // wide pale peach glow around the daytime sun
+    vec3 sunPosDay = vec3(-env.sunDir.x, env.sunDir.y, -env.sunDir.z);
+    float sunDot = max(dot(viewDir, sunPosDay), 0.0);
+    float dayVis = smoothstep(0.1, 0.4, sunPosDay.y) * (1.0 - env.rainFactor);
+
+    float peachAmt = (0.55 * pow(sunDot, 6.0) + 0.4 * pow(sunDot, 32.0)) * dayVis;
+    if (env.underwater) peachAmt = 0.0;
+
+    skyColor = mix(skyColor, vec3(3.4, 2.3, 2.1), peachAmt);
+
     if (!env.underwater) {
       skyColor += squareSun(viewDir, env.sunDir, env.rainFactor);
       skyColor += squareMoon(viewDir, env.moonDir, env.rainFactor);
