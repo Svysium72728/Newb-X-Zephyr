@@ -165,10 +165,58 @@ vec3 softSunGlow(vec3 viewDir, vec3 sunDir, float rain) {
   vis *= 1.0 - 0.6 * smoothstep(0.2, 0.8, sunPos.y);  // softer at midday
 
   vec3 glow = vec3(1.2, 0.45, 0.08) * pow(sd, 6.0)    // wide haze
-            + vec3(2.5, 1.3, 0.3) * pow(sd, 48.0)     // halo
-            + vec3(12.0, 9.0, 4.0) * pow(sd, 600.0);  // center
+            + vec3(2.5, 1.3, 0.3) * pow(sd, 48.0);    // halo
 
   return glow * vis;
+
+  #define SQUARE_SUN_SIZE 0.085   // half width
+#define SQUARE_SUN_ROUND 0.03   // corner roundness
+#define SQUARE_SUN_SOFT 0.025   // edge softness
+
+vec3 squareSun(vec3 viewDir, vec3 sunDir, float rain) {
+  vec3 s = vec3(-sunDir.x, sunDir.y, -sunDir.z);
+  float facing = dot(viewDir, s);
+  if (facing <= 0.0) return vec3(0.0, 0.0, 0.0);
+
+  // flat 2D coordinates around the sun, level with the horizon
+  vec3 right = normalize(vec3(s.z, 0.0, -s.x));
+  vec3 up = cross(s, right);
+  vec2 uv = vec2(dot(viewDir, right), dot(viewDir, up)) / facing;
+
+  // distance to a rounded square
+  vec2 q = abs(uv) - (SQUARE_SUN_SIZE - SQUARE_SUN_ROUND);
+  float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - SQUARE_SUN_ROUND;
+
+  float body = 1.0 - smoothstep(-SQUARE_SUN_SOFT, SQUARE_SUN_SOFT, d);
+  float edge = exp(-14.0 * max(d, 0.0));   // glow around the square
+
+  vec3 col = vec3(10.0, 6.5, 1.5) * body + vec3(1.8, 0.9, 0.2) * edge;
+  return col * smoothstep(-0.1, 0.02, s.y) * (1.0 - rain);
+}
+}
+
+#define SQUARE_MOON_SIZE 0.07
+
+vec3 squareMoon(vec3 viewDir, vec3 moonDir, float rain) {
+  vec3 m = vec3(-moonDir.x, moonDir.y, -moonDir.z);
+  float facing = dot(viewDir, m);
+  if (facing <= 0.0) return vec3(0.0, 0.0, 0.0);
+
+  vec3 right = normalize(vec3(m.z, 0.0, -m.x));
+  vec3 up = cross(m, right);
+  vec2 uv = vec2(dot(viewDir, right), dot(viewDir, up)) / facing;
+
+  vec2 q = abs(uv) - (SQUARE_MOON_SIZE - 0.025);
+  float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.025;
+
+  float body = 1.0 - smoothstep(-0.02, 0.02, d);
+  float edge = exp(-16.0 * max(d, 0.0));
+  float halo = pow(facing, 24.0);
+
+  vec3 col = vec3(8.0, 9.0, 10.0) * body
+           + vec3(0.5, 0.9, 1.8) * edge
+           + vec3(0.08, 0.2, 0.5) * halo;
+  return col * smoothstep(-0.1, 0.02, m.y) * (1.0 - rain);
 }
 
 vec3 nlRenderSky(nl_skycolor skycol, nl_environment env, vec3 viewDir, float t, bool isSkyPlane) {
