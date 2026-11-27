@@ -34,6 +34,11 @@ void main() {
       skyColor += NL_GALAXY_STARS*nlRenderGalaxy(viewDir, env.fogCol, env, v_underwaterRainTimeDay.z);
     #endif
 
+    if (!env.underwater) {
+      skyColor += squareSun(viewDir, env.sunDir, env.rainFactor);
+      skyColor += squareMoon(viewDir, env.moonDir, env.rainFactor);
+    }
+
     skyColor = colorCorrection(skyColor);
 
     gl_FragColor = vec4(skyColor, 1.0);
