@@ -1,6 +1,8 @@
 #ifndef NL_CONFIG_H
 #define NL_CONFIG_H
 
+#define NL_CLOUD4_NIGHT_COL vec3(0.26,0.68,1.95)
+
 /*
   NEWB SHADER MAIN CONFIG
   This part contains base configuration options for the shader.
@@ -171,10 +173,10 @@
 #define NL_CLOUD4_OPACITY 0.97
 //#define NL_CLOUD4_LAYER2              // put // in front to turn off the high layer
 #define NL_CLOUD4_LAYER2_HEIGHT 260.0 // higher = smaller, farther clouds
-#define NL_CLOUD4_LAYER2_THICKNESS 0.03
+#define NL_CLOUD4_LAYER2_THICKNESS 0.05
 #define NL_CLOUD4_LAYER2_STEPS 5
-#define NL_CLOUD4_LAYER2_SPEED 0.04
-#define NL_CLOUD4_LAYER2_OPACITY 0.6
+#define NL_CLOUD4_LAYER2_SPEED 0.8
+#define NL_CLOUD4_LAYER2_OPACITY 0.5
 
 /* Aurora settings */
 //#define NL_AURORA 1.2           // [toggle] 0.4 dim ~ 4.0 very bright
