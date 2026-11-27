@@ -7,7 +7,7 @@ description = '''
 %v
 §3https://newb-shader.devendrn.com/
 ''' # %w = patch warning, %v = version
-authors = ["devendrn"]
+authors = ["Coolguyhehe2515", "devendrn"]
 url = "https://newb-shader.devendrn.com/"
 uuid = "7f3a9c2e-8b41-4d65-a927-e6c10f83b254" # Use https://www.uuidgenerator.net/version4
 materials = ["Actor", "ActorGlint", "ActorMultiTexture", "Clouds", "EndSky", "ItemInHandColor", "ItemInHandColorGlint", "ItemInHandTextured", "RenderChunk","Sky", "Stars", "SunMoon", "Weather"]
@@ -82,6 +82,13 @@ credits = '''
 #description = '''
 #Many effects disabled. A bit lighter!
 #'''
+
+[[subpack]]
+define = "MULTILAYER"
+materials = ["Clouds"]
+description = '''
+Multilayered Clouds
+'''
 
 [[subpack]]
 define = "DEFAULT"
