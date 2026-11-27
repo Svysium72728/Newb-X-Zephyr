@@ -120,10 +120,17 @@ void main() {
       env.moonDir = vec3_splat(0.0);
       env = calculateSunParams(env, TimeOfDay.x);
 
-      vec3 glow = softSunGlow(vDir, env.sunDir, v_color1.w);
+            // 1.0 at sunrise/sunset, 0.0 around midday and midnight
+      float dusk = 1.0 - smoothstep(0.1, 0.45, abs(env.dayFactor));
+
+      vec3 glow = softSunGlow(vDir, env.sunDir, v_color1.w) * dusk;
       float warm = clamp(glow.r / 1.2, 0.0, 1.0);
       color.rgb *= mix(vec3(1.0, 1.0, 1.0), vec3(1.35, 1.15, 0.7), warm);
       color.rgb += glow * SUNGLOW_ON_CLOUDS;
+
+      // flat light blue clouds at night
+      float night = smoothstep(0.0, 0.3, -env.dayFactor);
+      color.rgb = mix(color.rgb, NL_CLOUD4_NIGHT_COL * (1.0 - 0.7 * v_color1.w), night);
 
       #ifdef NL_AURORA
         vec2 auroraPos = CameraPosition.xz + vDir.xz * (NL_CLOUD4_HEIGHT / max(vDir.y, 0.03));
