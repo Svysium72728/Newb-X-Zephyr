@@ -275,8 +275,10 @@ vec3 squareSun(vec3 viewDir, vec3 sunDir, float rain) {
 
   float edge = exp(-14.0 * max(d, 0.0));
 
-  vec3 col = vec3(10.0, 6.5, 1.5) * body
-           + vec3(1.8, 0.9, 0.2) * edge;
+  float high = smoothstep(0.1, 0.4, s.y);  // 0 at sunset, 1 during the day
+  vec3 bodyCol = mix(vec3(5.0, 2.8, 0.7), vec3(8.0, 6.5, 4.5), high);
+  vec3 edgeCol = mix(vec3(0.8, 0.35, 0.05), vec3(1.2, 0.8, 0.55), high);
+  vec3 col = bodyCol * body + edgeCol * edge;
 
   return col * smoothstep(-0.1, 0.02, s.y) * (1.0 - rain);
 }
