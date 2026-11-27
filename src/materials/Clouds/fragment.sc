@@ -131,6 +131,9 @@ void main() {
       // flat light blue clouds at night
       float night = smoothstep(0.0, 0.3, -env.dayFactor);
       color.rgb = mix(color.rgb, NL_CLOUD4_NIGHT_COL * (1.0 - 0.7 * v_color1.w), night);
+      // softer, warmer clouds during the day
+      float dayAmt = smoothstep(0.1, 0.45, env.dayFactor);
+      color.rgb *= mix(vec3(1.0, 1.0, 1.0), vec3(0.59, 0.54, 0.47), dayAmt);
 
       #ifdef NL_AURORA
         vec2 auroraPos = CameraPosition.xz + vDir.xz * (NL_CLOUD4_HEIGHT / max(vDir.y, 0.03));
