@@ -153,6 +153,24 @@ vec3 renderEndSky(vec3 horizonCol, vec3 zenithCol, vec3 viewDir, float t) {
   return sky;
 }
 
+// how much of the glow shows on clouds
+#define SUNGLOW_ON_CLOUDS 0.35
+
+// viewDir = world direction, sunDir = env.sunDir
+vec3 softSunGlow(vec3 viewDir, vec3 sunDir, float rain) {
+  vec3 sunPos = vec3(-sunDir.x, sunDir.y, -sunDir.z);
+  float sd = max(dot(viewDir, sunPos), 0.0);
+
+  float vis = smoothstep(-0.15, 0.05, sunPos.y) * (1.0 - rain);
+  vis *= 1.0 - 0.6 * smoothstep(0.2, 0.8, sunPos.y);  // softer at midday
+
+  vec3 glow = vec3(1.2, 0.45, 0.08) * pow(sd, 6.0)    // wide haze
+            + vec3(2.5, 1.3, 0.3) * pow(sd, 48.0)     // halo
+            + vec3(12.0, 9.0, 4.0) * pow(sd, 600.0);  // center
+
+  return glow * vis;
+}
+
 vec3 nlRenderSky(nl_skycolor skycol, nl_environment env, vec3 viewDir, float t, bool isSkyPlane) {
   vec3 sky;
   viewDir.y = -viewDir.y;
@@ -161,6 +179,11 @@ vec3 nlRenderSky(nl_skycolor skycol, nl_environment env, vec3 viewDir, float t, 
     sky = renderEndSky(skycol.horizon, skycol.zenith, viewDir, t);
   } else {
     sky = renderOverworldSky(skycol, env, viewDir, isSkyPlane);
+        if (!env.underwater && !env.nether) {
+      // nlRenderSky has already flipped viewDir.y, so convert back to world direction
+      vec3 worldDir = vec3(-viewDir.x, viewDir.y, -viewDir.z);
+      sky += softSunGlow(worldDir, env.sunDir, env.rainFactor);
+  }
     #ifdef NL_UNDERWATER_STREAKS
       // if (env.underwater) {
       //   float a = atan2(viewDir.x, viewDir.z);
