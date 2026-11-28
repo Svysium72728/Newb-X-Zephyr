@@ -171,6 +171,20 @@ vec3 renderOverworldSky(
     }
   #endif
 
+    if (!env.underwater && !env.nether) {
+    float nightF = step(env.dayFactor, 0.0);
+    float dawnF = 1.0 - env.dayFactor*env.dayFactor;
+    dawnF *= dawnF*dawnF;
+
+    vec3 ground = mix(NL_DAY_GROUND_COL, NL_NIGHT_GROUND_COL, nightF);
+    ground = mix(ground, NL_DAWN_GROUND_COL, dawnF);
+    ground *= 1.0 - 0.6*env.rainFactor;
+
+    // viewDir.y is negative below the horizon
+    float groundMix = smoothstep(0.0, NL_GROUND_BLEND, -viewDir.y);
+    sky = mix(sky, ground, groundMix);
+    }
+
   return sky;
 }
 
@@ -381,7 +395,8 @@ vec3 nlRenderSky(
     if (!env.underwater && !env.nether) {
       vec3 worldDir = vec3(-viewDir.x, viewDir.y, -viewDir.z);
 
-      sky += softSunGlow(worldDir, env.sunDir, env.rainFactor);
+      float aboveGround = smoothstep(-0.25, 0.0, worldDir.y);  // fade glow below horizon
+      sky += softSunGlow(worldDir, env.sunDir, env.rainFactor) * aboveGround;
       sky += squareSun(worldDir, env.sunDir, env.rainFactor);
       sky += squareMoon(worldDir, env.moonDir, env.rainFactor);
     }
