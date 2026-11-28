@@ -1,4 +1,4 @@
-$input v_color0, v_color1, v_fog, v_refl, v_texcoord0, v_lightmapUV, v_extra
+$input v_color0, v_color1, v_fog, v_refl, v_texcoord0, v_lightmapUV, v_extra, v_wpos, v_cpos
 
 #include <bgfx_shader.sh>
 #include <newb/main.sh>
@@ -6,6 +6,8 @@ $input v_color0, v_color1, v_fog, v_refl, v_texcoord0, v_lightmapUV, v_extra
 SAMPLER2D_AUTOREG(s_MatTexture);
 SAMPLER2D_AUTOREG(s_SeasonsTexture);
 SAMPLER2D_AUTOREG(s_LightMapTexture);
+uniform vec4 CameraPosition;
+uniform vec4 ViewPositionAndTime;
 
 void main() {
   #if defined(DEPTH_ONLY_OPAQUE) || defined(DEPTH_ONLY) || defined(INSTANCING)
@@ -41,6 +43,40 @@ void main() {
 
   diffuse.rgb *= color.rgb;
   diffuse.rgb += glow;
+
+  // water foam
+  float wcPos = v_wpos.y + CameraPosition.y;
+  float dy_w = abs(dFdy(v_wpos.y));
+  vec3 vdir = normalize(-v_wpos);
+
+  bool isOneBlockUnderwater = ((wcPos <= 62.89 && wcPos > 62.0) || (wcPos <= -60.11 && wcPos > -61.0))
+    && v_extra.b < 0.9
+    && dy_w >= 0.0002
+    && v_lightmapUV.y >= 0.85 && v_lightmapUV.y <= 0.927
+    && vdir.y > 0.02;  // only when looking from above
+
+  if (isOneBlockUnderwater) {
+    float d = 0.865;
+    float bpy = fract(v_cpos.y);
+
+    vec2 offset = (d - bpy) * vdir.xz / vdir.y;
+    vec2 st = v_cpos.xz + offset;
+
+    float fade = 1.0 - clamp((d - bpy) / vdir.y, 0.0, 1.0);
+
+    float t = 0.3 * ViewPositionAndTime.w;
+    float n = sin(st.x + 3.0*sin(0.5*st.y) + t) * sin(st.y + 3.0*sin(0.5*st.x) - t);
+    n = 0.5 + 0.5 * sin(st.x + 2.0*n + 0.2*t) * sin(st.y - 4.0*n + 0.1*t);
+    fade = pow(fade, 1.0 + 4.0 * n);
+
+    float foam = fract(238.084 * sin(dot(floor(16.0 * st), vec2(1.32, 141.3))));
+    foam *= fade;
+    foam = mix(foam, 1.0, fade * fade * fade);
+
+    // dim the foam with the scene light so it doesn't glow at night
+    float foamLight = clamp(dot(color.rgb, vec3(0.33, 0.33, 0.33)), 0.0, 1.0);
+    diffuse.rgb = mix(diffuse.rgb, vec3(1.0, 1.0, 1.3) * 3.0 * foamLight, foam);
+  }
 
   if (v_extra.b > 0.9) {
     diffuse.rgb += v_refl.rgb*v_refl.a;
