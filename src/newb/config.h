@@ -2,6 +2,10 @@
 #define NL_CONFIG_H
 
 #define NL_CLOUD4_NIGHT_COL vec3(0.26,0.68,1.95)
+#define NL_DAY_GROUND_COL    vec3(1.6,1.5,1.7)
+#define NL_DAWN_GROUND_COL   vec3(1.3,0.65,0.55)
+#define NL_NIGHT_GROUND_COL  vec3(0.03,0.08,0.3)
+#define NL_GROUND_BLEND      0.25  // 0.05 sharp horizon ~ 0.6 very gradual
 
 /*
   NEWB SHADER MAIN CONFIG
