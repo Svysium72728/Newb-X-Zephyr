@@ -319,6 +319,49 @@ vec3 squareMoon(vec3 viewDir, vec3 moonDir, float rain) {
   return col * smoothstep(-0.1, 0.02, m.y) * (1.0 - rain);
 }
 
+#define STAR_GRID 28.0      // higher = more, smaller stars
+#define STAR_AMOUNT 0.06    // fraction of cells with a star
+#define STAR_BRIGHTNESS 1.0
+
+float starHash(vec2 p) {
+  vec3 p3 = fract(vec3(p.x, p.y, p.x) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+vec3 squareStars(vec3 viewDir, float dayFactor, float rain, float t) {
+  float vis = smoothstep(0.0, 0.3, -dayFactor) * (1.0 - rain) * smoothstep(0.05, 0.3, viewDir.y);
+  if (vis <= 0.0) return vec3(0.0, 0.0, 0.0);
+
+  // project onto a cube so stars stay square everywhere
+  vec3 a = abs(viewDir);
+  vec2 uv;
+  float face;
+  if (a.y >= a.x && a.y >= a.z) { uv = viewDir.xz / a.y; face = 0.0; }
+  else if (a.x >= a.z) { uv = viewDir.zy / a.x; face = viewDir.x > 0.0 ? 1.0 : 2.0; }
+  else { uv = viewDir.xy / a.z; face = viewDir.z > 0.0 ? 3.0 : 4.0; }
+
+  uv *= STAR_GRID;
+  vec2 cell = floor(uv);
+  vec2 id = cell + face * vec2(71.0, 113.0);
+  float r = starHash(id);
+  if (r > STAR_AMOUNT) return vec3(0.0, 0.0, 0.0);
+
+  // random position, kept away from the cell border so the glow isn't cut
+  vec2 pos = 0.35 + 0.3 * vec2(starHash(id + 19.0), starHash(id + 47.0));
+  vec2 p = abs(fract(uv) - pos);
+  float d = max(p.x, p.y);
+
+  float k = r / STAR_AMOUNT;               // random 0..1 per star
+  float size = 0.07 + 0.07 * k * k;
+  float body = 1.0 - smoothstep(size - 0.025, size + 0.025, d);
+  float glow = exp(-9.0 * d) * (1.0 - smoothstep(0.2, 0.35, d));
+  float twinkle = 0.75 + 0.25 * sin(t * (1.0 + 2.0 * k) + 40.0 * k);
+
+  vec3 col = vec3(3.0, 3.4, 4.0) * body + vec3(0.9, 1.3, 2.4) * glow;
+  return col * twinkle * vis * (0.4 + 0.6 * starHash(id + 83.0)) * STAR_BRIGHTNESS;
+}
+
 // MAIN SKY RENDERER
 vec3 nlRenderSky(
   nl_skycolor skycol,
