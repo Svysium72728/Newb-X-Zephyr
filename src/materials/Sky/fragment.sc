@@ -47,6 +47,7 @@ void main() {
     if (!env.underwater) {
       skyColor += squareSun(viewDir, env.sunDir, env.rainFactor);
       skyColor += squareMoon(viewDir, env.moonDir, env.rainFactor);
+      skyColor += squareStars(viewDir, env.dayFactor, env.rainFactor, v_underwaterRainTimeDay.z);
     }
 
     skyColor = colorCorrection(skyColor);
